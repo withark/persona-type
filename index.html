@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>성향 유형 진단 · 위드아크 WithArk</title>
+<style>
+  :root{
+    --ink:#1C3A2E;        /* deep forest ink */
+    --ink-soft:#4A5D52;
+    --paper:#FBF8F1;      /* warm workshop paper */
+    --card:#FFFFFF;
+    --line:#E7E1D4;
+    --green:#2E9E5B;      /* WithArk green */
+    --green-d:#247A45;
+    --orange:#F2884B;     /* WithArk orange */
+    --orange-d:#D96E33;
+    --yellow:#F6C744;     /* WithArk yellow */
+    /* mode spectrum: hot(assertive) -> cold */
+    --m-comp:#E2603F;
+    --m-collab:#2E9E5B;
+    --m-compr:#E8A41F;
+    --m-avoid:#7E8CA0;
+    --m-accom:#4FA8C9;
+    --shadow:0 8px 30px rgba(28,58,46,.08);
+    --shadow-sm:0 2px 10px rgba(28,58,46,.06);
+    --radius:18px;
+    --font: "Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.55}
+  body{min-height:100vh}
+  .wrap{max-width:880px;margin:0 auto;padding:24px 20px 80px}
+  .center{max-width:680px}
+
+  /* ---------- header ---------- */
+  .brandbar{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+  .brandmark{width:30px;height:30px;border-radius:9px;background:
+     conic-gradient(from 210deg, var(--green) 0 33%, var(--yellow) 33% 66%, var(--orange) 66% 100%);
+     box-shadow:var(--shadow-sm)}
+  .brandtxt{font-weight:800;font-size:15px;letter-spacing:-.01em}
+  .brandtxt span{color:var(--green)}
+  .brandtag{margin-left:auto;font-size:12px;color:var(--ink-soft);font-weight:600;
+     border:1px solid var(--line);padding:5px 11px;border-radius:999px;background:var(--card)}
+
+  /* ---------- cards / generic ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px}
+  .card + .card{margin-top:18px}
+  .eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green-d)}
+  h1.title{font-size:34px;line-height:1.12;font-weight:800;letter-spacing:-.022em;margin:12px 0 0}
+  h1.title b{color:var(--green)}
+  .lede{margin-top:14px;font-size:16px;color:var(--ink-soft);max-width:48ch}
+  h2.sec{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0}
+  .muted{color:var(--ink-soft)}
+  .small{font-size:13px}
+  code{background:#F0EBDF;padding:1px 6px;border-radius:5px;font-size:.9em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  /* ---------- buttons ---------- */
+  .btn{appearance:none;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:15.5px;
+     padding:14px 22px;border-radius:13px;transition:transform .08s ease, box-shadow .15s ease, background .15s ease;
+     display:inline-flex;align-items:center;gap:9px;justify-content:center}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--green);color:#fff;box-shadow:0 6px 18px rgba(46,158,91,.28)}
+  .btn-primary:hover{background:var(--green-d)}
+  .btn-accent{background:var(--orange);color:#fff;box-shadow:0 6px 18px rgba(242,136,75,.28)}
+  .btn-accent:hover{background:var(--orange-d)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:#cfc8b8;background:#fbfaf6}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .btn-block{width:100%}
+  .btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+  .btnrow .grow{flex:1 1 auto}
+
+  /* ---------- home actions ---------- */
+  .home-actions{display:grid;grid-template-columns:1fr;gap:14px;margin-top:28px}
+  .action-tile{display:flex;gap:16px;align-items:center;text-align:left;border:1.5px solid var(--line);
+     background:var(--card);border-radius:15px;padding:18px 20px;cursor:pointer;transition:border-color .15s, transform .08s, box-shadow .15s}
+  .action-tile:hover{border-color:var(--green);box-shadow:var(--shadow-sm)}
+  .action-tile:active{transform:translateY(1px)}
+  .action-ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;font-weight:800;color:#fff;font-size:19px}
+  .action-ic.a{background:var(--green)}
+  .action-ic.b{background:var(--ink)}
+  .action-tx b{display:block;font-size:16px;font-weight:800}
+  .action-tx span{font-size:13.5px;color:var(--ink-soft)}
+
+  /* ---------- mode mini cards (guide) ---------- */
+  .axis-explain{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .axis-box{border:1px solid var(--line);border-radius:13px;padding:16px}
+  .axis-box b{font-size:14.5px}
+  .axis-box p{font-size:13px;color:var(--ink-soft);margin-top:4px}
+  .modegrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:18px}
+  .modeline{display:flex;gap:13px;align-items:flex-start;border:1px solid var(--line);border-radius:13px;padding:14px 16px}
+  .swatch{width:13px;height:13px;border-radius:5px;margin-top:5px;flex:0 0 auto}
+  .modeline b{font-size:15px}
+  .modeline .tg{font-size:13px;color:var(--ink-soft)}
+
+  /* ---------- form ---------- */
+  .field{margin-top:18px}
+  .field label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
+  .field input{width:100%;font-family:inherit;font-size:16px;padding:14px 15px;border:1.5px solid var(--line);
+     border-radius:12px;background:#fff;color:var(--ink);transition:border-color .15s}
+  .field input:focus{outline:none;border-color:var(--green)}
+  .field .hint{font-size:12.5px;color:var(--ink-soft);margin-top:6px}
+
+  /* ---------- progress ---------- */
+  .progress-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .progress-head .qn{font-weight:800;font-size:15px}
+  .progress-head .qn em{color:var(--green);font-style:normal}
+  .progress-head .pct{font-size:13px;color:var(--ink-soft);font-weight:600}
+  .bar{height:9px;background:#EDE7DA;border-radius:999px;overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--yellow));transition:width .3s ease}
+
+  /* ---------- quiz ---------- */
+  .qstem{font-size:14px;color:var(--ink-soft);margin:22px 0 4px;font-weight:600}
+  .qopts{display:grid;gap:13px;margin-top:14px}
+  .opt{position:relative;text-align:left;border:1.8px solid var(--line);background:#fff;border-radius:15px;
+     padding:18px 18px 18px 56px;cursor:pointer;font-family:inherit;font-size:15.5px;color:var(--ink);line-height:1.5;
+     transition:border-color .12s, background .12s, box-shadow .12s}
+  .opt:hover{border-color:#bdd9c8}
+  .opt .pick{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;
+     border:2px solid #d7d0c1;display:grid;place-items:center;font-weight:800;color:#b7b0a0;font-size:13px;background:#fff;transition:all .12s}
+  .opt.sel{border-color:var(--green);background:#f3fbf6;box-shadow:0 4px 14px rgba(46,158,91,.13)}
+  .opt.sel .pick{background:var(--green);border-color:var(--green);color:#fff}
+  .navrow{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+
+  /* ---------- result ---------- */
+  .res-hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .res-badge{flex:0 0 auto;width:108px;height:108px;border-radius:24px;display:grid;place-items:center;color:#fff;
+     box-shadow:var(--shadow);text-align:center;padding:8px}
+  .res-badge .en{font-size:11px;font-weight:700;opacity:.9;letter-spacing:.05em}
+  .res-badge .ko{font-size:23px;font-weight:800;line-height:1.1;margin-top:2px}
+  .res-hd .who{font-size:13px;color:var(--ink-soft);font-weight:600}
+  .res-hd h2{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:2px 0 6px}
+  .res-hd .tag{font-size:15px;color:var(--ink-soft)}
+  .tied-note{margin-top:14px;font-size:13.5px;background:#FFF8E8;border:1px solid #F3E2AE;color:#8a6d1f;
+     padding:11px 14px;border-radius:11px}
+
+  .res-desc{margin-top:20px;font-size:15.5px;color:#33433b;line-height:1.65}
+
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+  .dbox{border:1px solid var(--line);border-radius:13px;padding:15px 16px}
+  .dbox h4{font-size:13px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:7px;margin-bottom:8px}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .dbox ul{list-style:none;display:grid;gap:6px}
+  .dbox li{font-size:13.5px;color:var(--ink-soft);padding-left:16px;position:relative;line-height:1.45}
+  .dbox li::before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--green)}
+  .dbox.warn li::before{background:var(--orange)}
+  .dbox p{font-size:13.5px;color:var(--ink-soft);line-height:1.5}
+
+  /* score bars */
+  .scorelist{display:grid;gap:13px;margin-top:8px}
+  .scorerow{display:grid;grid-template-columns:84px 1fr 34px;align-items:center;gap:12px}
+  .scorerow .nm{font-size:13.5px;font-weight:700}
+  .scorerow .track{height:14px;background:#EFEADF;border-radius:999px;overflow:hidden}
+  .scorerow .track > i{display:block;height:100%;border-radius:999px;transition:width .6s cubic-bezier(.2,.7,.3,1)}
+  .scorerow .vv{font-size:13px;font-weight:800;text-align:right;color:var(--ink-soft)}
+
+  /* grid svg */
+  .gridwrap{display:flex;justify-content:center;margin-top:8px}
+  .gridwrap svg{width:100%;max-width:380px;height:auto}
+
+  .flex-detail{margin-top:18px;font-size:14px;color:var(--ink-soft);background:#F6FBF8;border:1px solid #d7ecdf;
+     padding:14px 16px;border-radius:12px;line-height:1.55}
+  .flex-detail b{color:var(--green-d)}
+
+  /* ---------- admin ---------- */
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+  .stat{border:1px solid var(--line);border-radius:13px;padding:15px 16px;text-align:center}
+  .stat .num{font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--green)}
+  .stat .lab{font-size:12.5px;color:var(--ink-soft);font-weight:600;margin-top:2px}
+
+  .distrib{display:grid;gap:11px;margin-top:8px}
+  .distrib .drow{display:grid;grid-template-columns:78px 1fr 56px;align-items:center;gap:11px}
+  .distrib .nm{font-size:13.5px;font-weight:700}
+  .distrib .track{height:22px;background:#EFEADF;border-radius:8px;overflow:hidden;position:relative}
+  .distrib .track > i{display:block;height:100%;border-radius:8px;transition:width .6s ease}
+  .distrib .cnt{font-size:12.5px;font-weight:700;color:var(--ink-soft);text-align:right}
+
+  .insight{background:#F6FBF8;border:1px solid #d7ecdf;border-radius:14px;padding:18px 20px;margin-top:6px}
+  .insight h4{font-size:14px;font-weight:800;margin-bottom:8px;color:var(--green-d)}
+  .insight p{font-size:14px;color:#33433b;line-height:1.6}
+  .insight p + p{margin-top:9px}
+  .guide-q{display:grid;gap:9px;margin-top:10px}
+  .guide-q .gq{font-size:13.5px;color:var(--ink-soft);background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 14px;position:relative;padding-left:36px}
+  .guide-q .gq b{position:absolute;left:13px;top:11px;color:var(--orange);font-weight:800}
+
+  .tablewrap{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:13px}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+  thead th{background:#F4EFE4;text-align:left;padding:11px 12px;font-weight:700;color:var(--ink);white-space:nowrap;border-bottom:1px solid var(--line)}
+  tbody td{padding:11px 12px;border-bottom:1px solid #F0EBDF;white-space:nowrap}
+  tbody tr:last-child td{border-bottom:none}
+  td .pill{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px}
+  td .pill .dot{width:8px;height:8px}
+  .num-cell{text-align:center;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .num-cell.top{color:var(--ink);font-weight:800}
+
+  .empty{text-align:center;padding:40px 20px;color:var(--ink-soft)}
+  .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .toolbar .btn{font-size:14px;padding:11px 16px}
+
+  .footnote{margin-top:26px;text-align:center;font-size:12px;color:#9aa297;line-height:1.6}
+  .footnote a{color:var(--ink-soft)}
+
+  .loader{display:flex;align-items:center;gap:11px;color:var(--ink-soft);font-size:14px;padding:8px 0}
+  .spin{width:18px;height:18px;border:2.5px solid #E0DACB;border-top-color:var(--green);border-radius:50%;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .pwline{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .pwline input{flex:1 1 200px}
+  .err{color:#c0392b;font-size:13px;margin-top:9px;font-weight:600}
+  .savebar{margin:0 0 14px;padding:11px 15px;border-radius:12px;font-size:13.5px;font-weight:600;line-height:1.5}
+  .savebar.saving{background:#FBF6E9;color:#9a7b27;border:1px solid #F0E4C4}
+  .savebar.ok{background:#EEF7F0;color:#247A45;border:1px solid #CDE9D3}
+  .savebar.fail{background:#FDEEEC;color:#b5362a;border:1px solid #F4C9C2}
+  .savebar.local{background:#F4F2EC;color:#6b6357;border:1px solid #E4DECF}
+  .linkbtn{background:none;border:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0}
+  .filterbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px;padding:12px 15px;background:#F7F5EF;border:1px solid #E7E1D4;border-radius:14px;font-size:13px}
+  .filterbar label{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--ink-soft)}
+  .filterbar select{font:inherit;font-weight:600;color:var(--ink);padding:6px 10px;border:1px solid #DAD3C4;border-radius:8px;background:#fff;max-width:210px}
+  .fcount{color:var(--ink-soft);font-weight:600;margin-left:auto}
+  .pubtoggle{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:16px;padding:12px 16px;background:#fff;border:1px dashed #BFD4C6;border-radius:14px}
+  .glabel{font-weight:700;color:var(--ink-soft)}
+  .grp-controls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin:16px 0 2px}
+  .seg{display:inline-flex;border:1px solid #DAD3C4;border-radius:9px;overflow:hidden}
+  .seg button{border:none;background:#fff;padding:7px 13px;font:inherit;font-weight:600;color:var(--ink-soft);cursor:pointer}
+  .seg button.on{background:var(--green);color:#fff}
+  .grp-num{width:66px;font:inherit;font-weight:700;text-align:center;padding:7px 8px;border:1px solid #DAD3C4;border-radius:8px}
+  .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:12px;margin-top:16px}
+  .grp{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#FCFBF8}
+  .grp-head{font-weight:800;margin-bottom:6px;font-size:15px}
+  .grp-row{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13.5px;border-top:1px solid #F0EDE4}
+  .grp-row:first-of-type{border-top:none}
+  .grp-row .gn{font-weight:700}
+  .grp-row .gt{font-size:11px}
+  .grp-row .gtype{margin-left:auto;font-weight:700;font-size:12px;white-space:nowrap}
+  .grp-row .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .grp-comp{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+  .gchip{font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px}
+  .gstats{display:flex;gap:12px;align-items:center;margin-top:11px;padding-top:10px;border-top:1px solid #EFEBE0}
+  .gsbars{flex:1;min-width:0}
+  .gsrow{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+  .gsn{font-size:10.5px;font-weight:800;width:26px;flex:none}
+  .gstrack{flex:1;height:7px;background:#EDE7DA;border-radius:999px;overflow:hidden}
+  .gstrack i{display:block;height:100%;border-radius:999px}
+  .gsv{font-size:10.5px;font-weight:700;color:var(--ink-soft);width:22px;text-align:right;flex:none}
+  .gsgrid{flex:none;text-align:center}
+  .gslabel{display:block;font-size:10px;color:var(--ink-soft);margin-top:2px}
+  .capturing .no-print{display:none !important}
+  .export-ov{position:fixed;inset:0;background:rgba(28,58,46,.5);display:flex;align-items:center;justify-content:center;z-index:9999}
+  .export-box{background:#fff;border-radius:14px;padding:18px 24px;display:flex;align-items:center;gap:12px;font-weight:800;color:var(--ink);box-shadow:0 12px 44px rgba(0,0,0,.22)}
+
+  @media (max-width:620px){
+    .wrap{padding:18px 15px 70px}
+    h1.title{font-size:28px}
+    .card{padding:22px 18px}
+    .axis-explain,.detail-grid,.stat-row{grid-template-columns:1fr}
+    .res-badge{width:92px;height:92px}
+    .scorerow{grid-template-columns:64px 1fr 30px}
+    .distrib .drow{grid-template-columns:62px 1fr 50px}
+  }
+
+  /* print */
+  @media print{
+    body{background:#fff}
+    .no-print{display:none !important}
+    .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+    .wrap{padding:0;max-width:100%}
+  }
+/* ===== 성향 유형 진단 · 추가 스타일 ===== */
+.axis-list{display:flex;flex-direction:column;gap:10px;margin-top:14px;text-align:left}
+.axisline{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.axpair{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.axpair .apos,.axpair .aneg{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:15px}
+.axpair .apos{background:#C7643F1a;color:#C7643F}
+.axpair .aneg{background:#3E6B8C1a;color:#3E6B8C}
+.axpair .amid{color:#c0b7a6;font-size:13px}
+.axtx b{display:block;font-size:14.5px;color:var(--ink)}
+.axtx span{font-size:12.5px;color:var(--ink-soft)}
+.spectrum{display:flex;flex-direction:column;gap:20px}
+.spec-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;margin-bottom:7px}
+.spec-top .lbl{font-weight:700;white-space:nowrap}
+.spec-top .lbl.on{color:#C7643F}
+.spec-top .lbl.on.r{color:#3E6B8C}
+.spec-top .lbl.dim{color:#b3ab9c;font-weight:600}
+.spec-top .axnm{font-size:11px;color:#b3ab9c;text-align:center;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spec-bar{position:relative;height:16px;border-radius:99px;background:#3E6B8C22;overflow:visible}
+.spec-bar i{position:absolute;top:0;bottom:0;border-radius:99px}
+.spec-bar i.l{left:0;background:#C7643F}
+.spec-knob{position:absolute;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--ink);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.spec-pct{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-soft);margin-top:8px}
+.spec-pct b{color:var(--ink);font-size:12.5px}
+.temp-chip{display:inline-block;margin-top:14px;padding:8px 14px;border-radius:99px;font-size:13.5px;font-weight:700}
+.gsrow .gstrack{position:relative;overflow:visible}
+.gsrow .gstrack i.r2{position:absolute;top:0;bottom:0}
+</style>
+</head>
+<body>
+  <div class="wrap" id="app"></div>
+
+<script>
+/* =========================================================
+   DATA — Thomas-Kilmann conflict model (original items)
+   ========================================================= */
+/* =========================================================
+   성향 유형 진단 — 4축 · 16유형 데이터 (오리지널)
+   ⚠️ 공식 MBTI® 문항이 아니라 동일 이론에 기반해 새로 작성한 문항입니다.
+   ========================================================= */
+
+/* 4개 축. 각 축은 두 극(pole)을 가진다. pos/neg 는 결과의 글자. */
+const AXES = [
+  {key:'EI', pos:'E', neg:'I', posName:'외향', negName:'내향',
+   posTag:'에너지를 밖으로', negTag:'에너지를 안으로',
+   desc:'에너지를 어디서 얻고 어디로 향하게 하는가'},
+  {key:'SN', pos:'S', neg:'N', posName:'감각', negName:'직관',
+   posTag:'사실과 현실', negTag:'가능성과 패턴',
+   desc:'정보를 받아들일 때 무엇에 먼저 주목하는가'},
+  {key:'TF', pos:'T', neg:'F', posName:'사고', negName:'감정',
+   posTag:'논리와 기준', negTag:'관계와 가치',
+   desc:'판단하고 결정할 때 무엇을 우선하는가'},
+  {key:'JP', pos:'J', neg:'P', posName:'계획', negName:'탐색',
+   posTag:'구조와 마감', negTag:'유연과 개방',
+   desc:'일과 삶을 어떤 방식으로 꾸려가는가'},
+];
+const AXIS_KEYS=['EI','SN','TF','JP'];
+const POLES=['E','I','S','N','T','F','J','P'];
+
+/* 16유형. name=별칭, hex=대표색, group=기질(팀 색 분류) */
+const TYPES = {
+  ISTJ:{name:'신뢰의 관리자', hex:'#3E6B8C', group:'SJ', tagline:'맡은 일은 끝까지, 원칙대로'},
+  ISFJ:{name:'헌신의 수호자', hex:'#4F8FA6', group:'SJ', tagline:'조용히 챙기고 든든하게 받쳐요'},
+  INFJ:{name:'통찰의 조언자', hex:'#6C5CB0', group:'NF', tagline:'사람의 결을 깊이 읽어요'},
+  INTJ:{name:'전략의 설계자', hex:'#5B4E9E', group:'NT', tagline:'멀리 보고 판을 설계해요'},
+  ISTP:{name:'실전 해결사',   hex:'#3F8C7A', group:'SP', tagline:'말보다 손, 문제를 바로 풉니다'},
+  ISFP:{name:'조용한 예술가', hex:'#57A88C', group:'SP', tagline:'섬세하게 느끼고 자기답게'},
+  INFP:{name:'가치의 이상가', hex:'#8A6FB0', group:'NF', tagline:'의미 있는 일에 진심이에요'},
+  INTP:{name:'논리의 탐구자', hex:'#6E63A6', group:'NT', tagline:'왜?를 끝까지 파고들어요'},
+  ESTP:{name:'행동파 해결사', hex:'#E08A3C', group:'SP', tagline:'일단 부딪혀 돌파합니다'},
+  ESFP:{name:'분위기 메이커', hex:'#EBA13F', group:'SP', tagline:'지금 이 순간을 즐겁게'},
+  ENFP:{name:'열정의 촉진자', hex:'#E87E5A', group:'NF', tagline:'아이디어와 사람을 불붙여요'},
+  ENTP:{name:'아이디어 발명가',hex:'#DE6F6F', group:'NT', tagline:'판을 흔드는 새 발상'},
+  ESTJ:{name:'추진형 리더',   hex:'#C7643F', group:'SJ', tagline:'목표를 향해 팀을 끌고 갑니다'},
+  ESFJ:{name:'화합의 조율가', hex:'#D98A5A', group:'SJ', tagline:'분위기와 관계를 살펴요'},
+  ENFJ:{name:'사람중심 리더', hex:'#C86FA0', group:'NF', tagline:'사람을 성장시키며 이끌어요'},
+  ENTJ:{name:'목표지향 지휘관',hex:'#B0506B', group:'NT', tagline:'큰 그림을 결단으로 밀어붙여요'},
+};
+const TYPE_ORDER = Object.keys(TYPES);
+
+/* 유형별 상세 (팀 협업 맥락) */
+const CONTENT = {
+  ISTJ:{strengths:['맡은 일을 빠짐없이 완수','명확한 기준과 절차 준수','신뢰할 수 있는 꾸준함'], collab:'큰 그림·변화의 이유를 함께 공유하면 더 유연해져요.', role:'운영·품질관리·일정 관리'},
+  ISFJ:{strengths:['팀원을 세심하게 챙김','약속과 디테일을 놓치지 않음','묵묵한 뒷받침'], collab:'본인의 부담을 먼저 말하도록 안전한 분위기를 만들어 주세요.', role:'지원·조율·고객 응대'},
+  INFJ:{strengths:['사람과 상황의 본질을 읽음','장기적 방향 감각','조용한 통찰과 조언'], collab:'혼자 삭이기 쉬우니 생각을 꺼낼 여유를 주세요.', role:'기획·상담·비전 설계'},
+  INTJ:{strengths:['전략적 사고와 구조화','독립적으로 큰 그림 설계','비효율을 개선'], collab:'결론뿐 아니라 과정도 공유하면 팀이 따라가기 쉬워요.', role:'전략·시스템 설계·분석'},
+  ISTP:{strengths:['실전 문제를 즉시 해결','침착한 위기 대응','군더더기 없는 효율'], collab:'생각을 자주 말로 나눠 주면 협업이 매끄러워요.', role:'기술·현장 대응·트러블슈팅'},
+  ISFP:{strengths:['섬세한 감각과 미감','자연스러운 배려','유연한 적응'], collab:'의견을 편하게 낼 수 있게 먼저 물어봐 주세요.', role:'디자인·현장·케어'},
+  INFP:{strengths:['가치와 의미에 대한 몰입','깊은 공감','진정성 있는 몰두'], collab:'구체적 실행 단계로 옮기도록 함께 잡아 주면 좋아요.', role:'콘텐츠·기획·브랜딩'},
+  INTP:{strengths:['논리적 분석과 통찰','틀을 의심하는 사고','독창적 문제 정의'], collab:'마감·우선순위를 같이 정하면 아이디어가 결실을 맺어요.', role:'연구·분석·설계'},
+  ESTP:{strengths:['빠른 판단과 실행','현장 돌파력','위기에 강함'], collab:'속도만큼 리스크도 함께 점검하면 좋아요.', role:'영업·현장·위기 대응'},
+  ESFP:{strengths:['팀 분위기를 밝게','사람과 쉽게 연결','즉흥적 활기'], collab:'긴 호흡의 마무리는 함께 챙겨 주세요.', role:'이벤트·홍보·고객 접점'},
+  ENFP:{strengths:['아이디어와 열정 전파','사람을 끌어당김','가능성 발굴'], collab:'벌인 일을 닫는 단계까지 함께 설계하면 좋아요.', role:'기획·마케팅·퍼실리테이션'},
+  ENTP:{strengths:['기존 틀을 뒤집는 발상','토론과 브레인스토밍','빠른 개념화'], collab:'선택과 집중을 도와주면 실행력이 붙어요.', role:'신사업·기획·전략'},
+  ESTJ:{strengths:['목표를 향한 강한 추진','명확한 역할·일정 관리','결단력'], collab:'구성원의 감정·속도도 함께 살피면 더 단단해져요.', role:'PM·운영 총괄·리더'},
+  ESFJ:{strengths:['팀의 화합과 관계 관리','세심한 챙김과 실행','협력 분위기 조성'], collab:'모두를 맞추다 지치지 않도록 경계를 지켜 주세요.', role:'HR·조율·고객 관리'},
+  ENFJ:{strengths:['사람을 성장시키며 이끔','공감과 동기 부여','비전 공유'], collab:'본인의 필요도 표현하도록 도와주세요.', role:'리더·교육·조직문화'},
+  ENTJ:{strengths:['큰 그림을 결단으로 실행','효율적 조직화','강한 목표 지향'], collab:'속도를 늦춰 다양한 의견을 받으면 더 좋아요.', role:'대표·전략·조직 총괄'},
+};
+
+/* 32 강제선택 문항 (축당 8). 각 선택지는 하나의 극(pole)에 매핑.
+   ax=축, a/b 각각 {t:문장, p:극}. 축을 섞어 배치. */
+const Q = [
+  // EI
+  {ax:'EI', a:{t:'사람들과 어울리다 보면 오히려 힘이 난다.', p:'E'}, b:{t:'혼자 조용히 있을 때 에너지가 채워진다.', p:'I'}},
+  {ax:'EI', a:{t:'생각은 말로 꺼내면서 정리되는 편이다.', p:'E'}, b:{t:'충분히 생각을 정리한 뒤에 말하는 편이다.', p:'I'}},
+  {ax:'EI', a:{t:'회의에서 떠오르면 바로 발언하는 편이다.', p:'E'}, b:{t:'속으로 정리한 뒤 필요한 말만 하는 편이다.', p:'I'}},
+  {ax:'EI', a:{t:'처음 만난 사람과도 금세 대화를 튼다.', p:'E'}, b:{t:'익숙한 소수와 깊게 지내는 게 편하다.', p:'I'}},
+  {ax:'EI', a:{t:'넓게 여러 사람과 두루 아는 편이 좋다.', p:'E'}, b:{t:'소수와 깊이 아는 편이 좋다.', p:'I'}},
+  {ax:'EI', a:{t:'활동이 많고 북적이는 자리가 즐겁다.', p:'E'}, b:{t:'차분하고 조용한 자리가 편하다.', p:'I'}},
+  {ax:'EI', a:{t:'여러 일이 동시에 돌아가도 활기가 돈다.', p:'E'}, b:{t:'한 가지에 집중할 때 몰입이 잘 된다.', p:'I'}},
+  {ax:'EI', a:{t:'반응이 빠르고 즉각적인 편이다.', p:'E'}, b:{t:'한 박자 두고 신중히 반응하는 편이다.', p:'I'}},
+  // SN
+  {ax:'SN', a:{t:'구체적인 사실과 경험을 먼저 믿는다.', p:'S'}, b:{t:'그 너머의 가능성과 의미가 먼저 보인다.', p:'N'}},
+  {ax:'SN', a:{t:'지금 눈앞의 현실에 관심이 간다.', p:'S'}, b:{t:'앞으로 어떻게 될지 상상하는 게 좋다.', p:'N'}},
+  {ax:'SN', a:{t:'검증된 방식이 안전하고 든든하다.', p:'S'}, b:{t:'새로운 방식을 시도하는 게 흥미롭다.', p:'N'}},
+  {ax:'SN', a:{t:'세부 사항을 정확히 챙기는 편이다.', p:'S'}, b:{t:'전체 패턴과 연결을 먼저 잡는 편이다.', p:'N'}},
+  {ax:'SN', a:{t:'실용적이고 바로 쓸 수 있는 게 좋다.', p:'S'}, b:{t:'개념과 이론을 탐구하는 게 좋다.', p:'N'}},
+  {ax:'SN', a:{t:'설명은 단계별 사실로 들으면 이해가 잘 된다.', p:'S'}, b:{t:'비유와 큰 그림으로 들으면 이해가 잘 된다.', p:'N'}},
+  {ax:'SN', a:{t:'있는 그대로의 정보를 신뢰한다.', p:'S'}, b:{t:'그 안에 숨은 의미를 자꾸 읽게 된다.', p:'N'}},
+  {ax:'SN', a:{t:'과거의 경험을 근거로 판단한다.', p:'S'}, b:{t:'직감과 영감을 근거로 판단할 때가 많다.', p:'N'}},
+  // TF
+  {ax:'TF', a:{t:'결정할 때 논리와 객관적 기준을 앞세운다.', p:'T'}, b:{t:'결정할 때 사람의 마음과 관계를 앞세운다.', p:'F'}},
+  {ax:'TF', a:{t:'옳고 그름을 분명히 가리는 편이다.', p:'T'}, b:{t:'상대의 입장을 먼저 헤아리는 편이다.', p:'F'}},
+  {ax:'TF', a:{t:'피드백은 직설적이고 명확한 게 낫다.', p:'T'}, b:{t:'피드백은 상대가 상하지 않게 배려하는 게 낫다.', p:'F'}},
+  {ax:'TF', a:{t:'원칙과 일관성을 지키는 게 중요하다.', p:'T'}, b:{t:'상황과 사람에 따라 유연한 게 중요하다.', p:'F'}},
+  {ax:'TF', a:{t:'문제는 냉정하게 분석해서 본다.', p:'T'}, b:{t:'문제는 관련된 사람들의 감정까지 살펴본다.', p:'F'}},
+  {ax:'TF', a:{t:'성과와 효율을 중심에 둔다.', p:'T'}, b:{t:'사람과 화합을 중심에 둔다.', p:'F'}},
+  {ax:'TF', a:{t:'공정함이 배려보다 우선이라고 본다.', p:'T'}, b:{t:'배려가 공정함만큼 중요하다고 본다.', p:'F'}},
+  {ax:'TF', a:{t:'감정에 휘둘리지 않으려 애쓴다.', p:'T'}, b:{t:'분위기와 감정의 흐름에 민감하다.', p:'F'}},
+  // JP
+  {ax:'JP', a:{t:'세운 계획대로 진행되면 마음이 편하다.', p:'J'}, b:{t:'상황에 따라 바꿀 여지가 있어야 편하다.', p:'P'}},
+  {ax:'JP', a:{t:'마감은 여유 있게 미리 끝내 둔다.', p:'J'}, b:{t:'마감이 다가와야 집중이 잘 된다.', p:'P'}},
+  {ax:'JP', a:{t:'정리되고 구조화된 환경을 선호한다.', p:'J'}, b:{t:'자유롭고 열린 환경을 선호한다.', p:'P'}},
+  {ax:'JP', a:{t:'빨리 결정해서 진행하는 걸 좋아한다.', p:'J'}, b:{t:'가능성을 열어두고 더 탐색하길 좋아한다.', p:'P'}},
+  {ax:'JP', a:{t:'할 일 목록과 일정으로 움직인다.', p:'J'}, b:{t:'그때그때 즉흥적으로 움직이는 편이다.', p:'P'}},
+  {ax:'JP', a:{t:'일을 확실히 마무리 지을 때 후련하다.', p:'J'}, b:{t:'과정 자체를 즐기며 여지를 남기는 편이다.', p:'P'}},
+  {ax:'JP', a:{t:'예측 가능한 흐름이 안정적이다.', p:'J'}, b:{t:'갑작스러운 변화에도 잘 적응한다.', p:'P'}},
+  {ax:'JP', a:{t:'규칙적인 리듬으로 일하는 게 좋다.', p:'J'}, b:{t:'자유로운 리듬으로 일하는 게 좋다.', p:'P'}},
+];
+
+
+const ADMIN_PASS = 'withark'; // ← 진행자 비밀번호 (원하시면 이 값을 수정하세요)
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  screen:'home',
+  name:'', team:'',
+  qIndex:0,
+  answers:new Array(Q.length).fill(null),
+  lastResult:null,
+  adminAuthed:false,
+  adminResults:[],
+  adminLoading:false,
+  adminError:'',
+  pwError:'',
+};
+
+/* =========================================================
+   STORAGE — 구글 시트 백엔드 (Apps Script 웹앱)
+   ↓↓↓ 배포 전, 아래 SHEET_API 에 Apps Script 웹앱 URL(.../exec)을 붙여넣으세요 ↓↓↓
+   ========================================================= */
+const SHEET_API = 'https://script.google.com/macros/s/AKfycbzg7FS_0WcVflLvJFvm-nYllWoZkmSfvrXV2WWC-_AuIcdnaDuWNTyEOoCQBCEgTKGK/exec';
+const API_KEY   = 'withark';            // Apps Script 코드의 API_KEY 와 반드시 동일해야 합니다
+const CONFIGURED = SHEET_API.indexOf('PASTE_') === -1;
+/* 진행자 모드: 주소에 ?admin (또는 #admin)이 있을 때만 집계 대시보드로 진입 */
+const ADMIN_MODE = (location.search + location.hash).toLowerCase().indexOf('admin') > -1;
+
+/* JSONP: Apps Script GET 응답을 CORS 제약 없이 받기 위함 */
+function jsonp(url){
+  return new Promise((resolve,reject)=>{
+    const cb='tki_cb_'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+    const sep=url.indexOf('?')===-1?'?':'&';
+    const s=document.createElement('script');
+    const timer=setTimeout(()=>{cleanup();reject(new Error('timeout'));},15000);
+    function cleanup(){clearTimeout(timer);try{delete window[cb];}catch(_){window[cb]=undefined;}if(s.parentNode)s.parentNode.removeChild(s);}
+    window[cb]=(data)=>{cleanup();resolve(data);};
+    s.onerror=()=>{cleanup();reject(new Error('network'));};
+    s.src=url+sep+'callback='+cb;
+    document.body.appendChild(s);
+  });
+}
+
+const Store = {
+  mem:{}, // SHEET_API 미설정 시 로컬 테스트용 임시 저장
+  // 저장: JSONP(GET)으로 보내고 서버의 ok 응답으로 성공 여부를 확인합니다
+  async save(obj){
+    if(!CONFIGURED){ this.mem['k'+obj.id]=JSON.stringify(obj); return true; }
+    const p=new URLSearchParams({
+      action:'save', key:API_KEY,
+      id:obj.id, name:obj.name||'', team:obj.team||'',
+      E:obj.scores.E, I:obj.scores.I, S:obj.scores.S, N:obj.scores.N,
+      T:obj.scores.T, F:obj.scores.F, J:obj.scores.J, P:obj.scores.P,
+      dominant:(obj.dominant||[]).join(','), ts:obj.ts||''
+    });
+    const data=await jsonp(SHEET_API+'?'+p.toString());
+    if(!data || data.ok!==true) throw new Error((data&&data.error)||'save failed');
+    return true;
+  },
+  async loadAll(){
+    if(!CONFIGURED){
+      return dedupeLatest_(Object.values(this.mem).map(v=>JSON.parse(v)));
+    }
+    const data=await jsonp(SHEET_API+'?action=list&key='+encodeURIComponent(API_KEY));
+    if(!data || data.ok===false) throw new Error((data&&data.error)||'load failed');
+    return dedupeLatest_(Array.isArray(data.results)?data.results:[]);
+  },
+  async clearAll(){
+    if(!CONFIGURED){ this.mem={}; return; }
+    try{
+      await fetch(SHEET_API,{
+        method:'POST', mode:'no-cors',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({action:'clear',key:API_KEY})
+      });
+    }catch(e){ console.error('clear',e); }
+  }
+};
+// 같은 사람(이름+회사명)은 가장 최근 제출만 집계에 반영 — 재제출/중복 방지
+function dedupeLatest_(arr){
+  const map={};
+  arr.forEach(r=>{
+    if(!r || (!r.id && !r.name)) return;
+    const key=(r.name||'')+'\u0000'+(r.team||'');
+    const cur=map[key];
+    if(!cur || new Date(r.ts) >= new Date(cur.ts)) map[key]=r;
+  });
+  return Object.values(map).sort((a,b)=>new Date(b.ts)-new Date(a.ts));
+}
+
+// ── 진행자 대시보드: 날짜/회사 기준 필터 (데이터는 누적, 보기만 분리) ──
+const WDAYS=['일','월','화','수','목','금','토'];
+function dayKey(ts){           // 제출 시각 → 현지 날짜 'YYYY-MM-DD'
+  const d=new Date(ts), p=n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+}
+function dayLabel(key){
+  const [y,m,da]=key.split('-').map(Number);
+  return `${key} (${WDAYS[new Date(y,m-1,da).getDay()]})`;
+}
+function uniqueDates_(arr){
+  const cnt={}; arr.forEach(r=>{ const k=dayKey(r.ts); cnt[k]=(cnt[k]||0)+1; });
+  return Object.keys(cnt).sort().reverse().map(k=>({key:k,label:dayLabel(k),n:cnt[k]}));
+}
+function uniqueTeams_(arr){
+  const cnt={}; arr.forEach(r=>{ const t=(r.team||'').trim(); if(t) cnt[t]=(cnt[t]||0)+1; });
+  return Object.keys(cnt).sort().map(t=>({name:t,n:cnt[t]}));
+}
+function filteredAdmin(){      // 현재 필터가 적용된 결과 (대시보드·CSV 공통)
+  const all=state.adminResults||[];
+  const df=state.adminDateFilter||'', tf=state.adminTeamFilter||'';
+  return all.filter(r=>(!df || dayKey(r.ts)===df) && (!tf || (r.team||'').trim()===tf));
+}
+
+// ── 자동 조편성 ──
+function shuffle_(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function captureGrpNum(){       // 재렌더 전에 입력한 숫자를 보존
+  const el=document.getElementById('grp-num'); if(!el) return;
+  const v=Math.max(1, parseInt(el.value,10)||1);
+  if((state.groupBy||'count')==='size') state.groupSize=v; else state.groupCount=v;
+}
+/* =========================================================
+   자동 조편성 — MBTI 다양성 믹스
+   ========================================================= */
+function computeGroups(){
+  const people=filteredAdmin(); const N=people.length;
+  if(N===0){ state.groups=[]; return; }
+  const by=state.groupBy||'count';
+  const G = by==='size' ? Math.max(1,Math.ceil(N/Math.max(1,state.groupSize||5)))
+                        : Math.max(1,Math.min(state.groupCount||4, N));
+  // 다양성: 기질(SJ/SP/NF/NT) 버킷을 라운드로빈 → 각 조에 성향이 골고루
+  const buckets={}; TEMP_ORDER.forEach(k=>buckets[k]=[]);
+  people.forEach(p=>{ buckets[tempOf(typeOf(p.scores))].push(p); });
+  const ordered=[]; TEMP_ORDER.forEach(k=>{ shuffle_(buckets[k]); ordered.push(...buckets[k]); });
+  const groups=Array.from({length:G},()=>[]);
+  if((state.groupMode||'mix')==='mix') ordered.forEach((p,i)=>groups[i%G].push(p));            // 다양성: 분산
+  else                                 ordered.forEach((p,i)=>groups[Math.floor(i*G/N)].push(p)); // 동질: 밀집
+  state.groups=groups;
+}
+
+// 조별 4축 균형 막대 (E쪽 인원 비율)
+function groupStats_(g){
+  const n=g.length; if(!n) return '';
+  const bars=AXES.map(ax=>{
+    let pos=0; g.forEach(p=>{ if(typeOf(p.scores).includes(ax.pos)) pos++; });
+    const pct=Math.round(pos/n*100);
+    return `<div class="gsrow"><span class="gsn">${ax.pos}·${ax.neg}</span><span class="gstrack"><i style="width:${pct}%;background:#C7643F"></i><i class="r2" style="left:${pct}%;width:${100-pct}%;background:#3E6B8C"></i></span><span class="gsv">${pos}:${n-pos}</span></div>`;
+  }).join('');
+  return `<div class="gstats"><div class="gsbars" style="width:100%">${bars}</div></div>`;
+}
+
+
+// ── 진행자 화면 이미지/PDF 내려받기 (프로젝터·슬라이드용) ──
+// 캡처 라이브러리는 진행자가 다운로드할 때만 불러옴 (참여자 화면 가볍게)
+function loadScript_(src){
+  return new Promise((res,rej)=>{
+    if([...document.scripts].some(s=>s.src===src)) return res();
+    const s=document.createElement('script'); s.src=src; s.onload=()=>res(); s.onerror=()=>rej(new Error('load fail')); document.head.appendChild(s);
+  });
+}
+async function ensureCaptureLibs_(){
+  if(typeof html2canvas==='undefined') await loadScript_('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf) await loadScript_('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+}
+function exportOverlay_(msg){
+  let o=document.getElementById('export-ov');
+  if(!o){ o=document.createElement('div'); o.id='export-ov'; o.className='export-ov'; o.innerHTML='<div class="export-box"><div class="spin"></div><span></span></div>'; document.body.appendChild(o); }
+  o.querySelector('span').textContent=msg; o.style.display='flex';
+  return ()=>{ o.style.display='none'; };
+}
+// SVG는 html2canvas가 자주 못 그리므로, 캡처 직전 이미지로 변환 후 복원
+async function rasterizeSvgs_(root){
+  const svgs=[...root.querySelectorAll('svg')]; const restore=[];
+  for(const svg of svgs){
+    const rect=svg.getBoundingClientRect();
+    const w=Math.max(1,Math.round(rect.width)), h=Math.max(1,Math.round(rect.height));
+    const clone=svg.cloneNode(true);
+    clone.setAttribute('width',w); clone.setAttribute('height',h);
+    if(!clone.getAttribute('xmlns')) clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    const xml=new XMLSerializer().serializeToString(clone);
+    const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+    let dataUrl;
+    try{
+      const im=await new Promise((res,rej)=>{ const x=new Image(); x.onload=()=>res(x); x.onerror=rej; x.src=url; });
+      const c=document.createElement('canvas'); c.width=w*2; c.height=h*2;
+      const ctx=c.getContext('2d'); ctx.scale(2,2); ctx.drawImage(im,0,0,w,h);
+      dataUrl=c.toDataURL('image/png');
+    }catch(e){ continue; }
+    const rimg=document.createElement('img');
+    rimg.src=dataUrl; rimg.style.width=w+'px'; rimg.style.height=h+'px'; rimg.style.display='block';
+    svg.parentNode.replaceChild(rimg,svg); restore.push([rimg,svg]);
+  }
+  return ()=>restore.forEach(([r,orig])=>{ if(r.parentNode) r.parentNode.replaceChild(orig,r); });
+}
+async function captureRoot(){
+  const el=app();
+  const restoreSvg=await rasterizeSvgs_(el);
+  el.classList.add('capturing');
+  await new Promise(r=>setTimeout(r,90));
+  const maxDim=11000; // 대용량(인원 많음) 시 캔버스 초과로 빈 이미지 나오는 것 방지
+  const scale=Math.max(0.5, Math.min(2, maxDim/Math.max(el.scrollWidth, el.scrollHeight)));
+  try{
+    return await html2canvas(el,{scale, backgroundColor:'#FBF8F1', useCORS:true, logging:false,
+      width:el.scrollWidth, height:el.scrollHeight, windowWidth:el.scrollWidth});
+  } finally { el.classList.remove('capturing'); restoreSvg(); }
+}
+function grpTag_(){ return (state.adminDateFilter||'전체')+(state.adminTeamFilter?'_'+state.adminTeamFilter:''); }
+async function downloadImage(){
+  if(state.exporting) return; state.exporting=true;
+  const done=exportOverlay_('이미지 생성 중…');
+  try{
+    await ensureCaptureLibs_();
+    const canvas=await captureRoot();
+    const a=document.createElement('a');
+    a.href=canvas.toDataURL('image/png');
+    a.download='성향유형진단_집계_'+grpTag_()+'.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  }catch(e){ console.error(e); alert('이미지 저장 중 문제가 발생했어요. 인원이 아주 많으면 날짜·회사 필터로 대상을 좁힌 뒤 다시 시도해 주세요.'); }
+  finally{ done(); state.exporting=false; }
+}
+async function downloadPdf(){
+  if(state.exporting) return; state.exporting=true;
+  const done=exportOverlay_('PDF 생성 중…');
+  try{
+    await ensureCaptureLibs_();
+    const canvas=await captureRoot();
+    const img=canvas.toDataURL('image/png');
+    const { jsPDF }=window.jspdf;
+    const pdf=new jsPDF('p','mm','a4');          // A4 세로, 길면 여러 페이지로 자동 분할
+    const pw=210, ph=297;
+    const ih=canvas.height*pw/canvas.width;
+    let heightLeft=ih, position=0;
+    pdf.addImage(img,'PNG',0,position,pw,ih); heightLeft-=ph;
+    while(heightLeft>0){ position-=ph; pdf.addPage(); pdf.addImage(img,'PNG',0,position,pw,ih); heightLeft-=ph; }
+    pdf.save('성향유형진단_집계_'+grpTag_()+'.pdf');
+  }catch(e){ console.error(e); alert('PDF 저장 중 문제가 발생했어요. 인원이 아주 많으면 날짜·회사 필터로 대상을 좁힌 뒤 다시 시도해 주세요.'); }
+  finally{ done(); state.exporting=false; }
+}
+async function ensurePptxLib_(){
+  if(!window.PptxGenJS) await loadScript_('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js');
+}
+// 각 항목(카드)을 슬라이드 한 장씩으로 만든 PPT — 필요한 장만 골라 쓰기 좋게. 조편성은 편성했을 때만 별도 장.
+async function downloadPptx(){
+  if(state.exporting) return; state.exporting=true;
+  const done=exportOverlay_('PPT 생성 중… (항목별로 나눠요)');
+  const el=app(); let restoreSvg=null;
+  try{
+    await ensureCaptureLibs_(); await ensurePptxLib_();
+    const Pptx=window.PptxGenJS;
+    if(!Pptx) throw new Error('pptx lib');
+    restoreSvg=await rasterizeSvgs_(el);
+    el.classList.add('capturing');
+    await new Promise(r=>setTimeout(r,90));
+    // 대상 카드: 조편성 카드는 실제로 편성됐을 때만 포함
+    const cards=[...el.querySelectorAll('.card')].filter(c=>{
+      const isGroup=c.querySelector('.grp-controls');
+      return !(isGroup && !c.querySelector('.groups'));
+    });
+    const pptx=new Pptx();
+    pptx.defineLayout({name:'WA', width:13.33, height:7.5}); pptx.layout='WA';
+    const maxW=12.3, maxH=6.55;
+    for(const card of cards){
+      const canvas=await html2canvas(card,{scale:2, backgroundColor:'#FFFFFF', useCORS:true, logging:false});
+      const aspect=canvas.width/canvas.height;
+      let w=maxW, h=w/aspect; if(h>maxH){ h=maxH; w=h*aspect; }
+      const slide=pptx.addSlide(); slide.background={color:'FBF8F1'};
+      slide.addImage({ data:canvas.toDataURL('image/png'), x:(13.33-w)/2, y:(7.5-h)/2, w, h });
+    }
+    await pptx.writeFile({ fileName:'성향유형진단_집계_'+grpTag_()+'.pptx' });
+  }catch(e){ console.error(e); alert('PPT 저장 중 문제가 발생했어요. 잠시 후 다시 시도해 주세요.'); }
+  finally{ el.classList.remove('capturing'); if(restoreSvg) restoreSvg(); done(); state.exporting=false; }
+}
+
+/* =========================================================
+   SCORING
+   ========================================================= */
+/* =========================================================
+   SCORING — 4축 채점 (성향 유형)
+   ========================================================= */
+function computeScores(answers){
+  const s={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  answers.forEach((ch,i)=>{ if(!ch) return; s[Q[i][ch].p]++; });
+  return s;
+}
+function typeOf(scores){
+  return AXES.map(ax=> scores[ax.pos]>=scores[ax.neg]?ax.pos:ax.neg ).join('');
+}
+// 각 축의 기울기 정보 [{ax, side, other, pos, neg, win, pct(50~100), tie}]
+function axisStrength(scores){
+  return AXES.map(ax=>{
+    const p=scores[ax.pos]||0, n=scores[ax.neg]||0, tot=p+n||1;
+    const posWin=p>=n;
+    return {ax, side:posWin?ax.pos:ax.neg, other:posWin?ax.neg:ax.pos,
+      sideName:posWin?ax.posName:ax.negName, pos:p, neg:n,
+      win:Math.max(p,n), pct:Math.round(Math.max(p,n)/tot*100), tie:p===n};
+  });
+}
+// 호환 인터페이스: 대표'유형' 하나를 배열로 반환 (기존 대시보드/조편성 코드가 [0] 참조)
+function dominantModes(scores){ return [typeOf(scores)]; }
+// 기질(SJ/SP/NF/NT) 판정
+function tempOf(t){
+  if(t[1]==='S') return t[3]==='J'?'SJ':'SP';
+  return t[2]==='F'?'NF':'NT';
+}
+const TEMPERAMENT={
+  SJ:{name:'관리자형 (SJ)', hex:'#C7643F', desc:'책임감·안정·체계'},
+  SP:{name:'탐험가형 (SP)', hex:'#EBA13F', desc:'실행력·현장·유연'},
+  NF:{name:'이상가형 (NF)', hex:'#C86FA0', desc:'공감·의미·성장'},
+  NT:{name:'전략가형 (NT)', hex:'#5B4E9E', desc:'분석·큰그림·논리'},
+};
+const TEMP_ORDER=['SJ','SP','NF','NT'];
+
+/* =========================================================
+   SPECTRUM BAR — 4축 시각화 헬퍼 (좌표 대체)
+   ========================================================= */
+// 한 축 막대. val: pos쪽 비율(0~1). 왼쪽=pos, 오른쪽=neg
+function specBar(ax, posCount, negCount, opt){
+  opt=opt||{};
+  const tot=posCount+negCount||1;
+  const posPct=Math.round(posCount/tot*100);
+  const side = posCount>=negCount?ax.pos:ax.neg;
+  const hexL='#C7643F', hexR='#3E6B8C'; // 좌(pos) 주황계열, 우(neg) 청색계열
+  const h=opt.h||14;
+  return `<div class="spec">
+    <div class="spec-top">
+      <span class="lbl ${side===ax.pos?'':'dim'}" style="${side===ax.pos?'color:'+hexL:''}">${ax.pos} ${ax.posName}</span>
+      <span class="axnm">${opt.axLabel||''}</span>
+      <span class="lbl ${side===ax.neg?'':'dim'}" style="${side===ax.neg?'color:'+hexR:''}">${ax.negName} ${ax.neg}</span>
+    </div>
+    <div class="spec-bar" style="height:${h}px">
+      <i class="l" style="width:${posPct}%;background:${hexL}"></i>
+      <i class="r" style="left:${posPct}%;right:0;background:${hexR}"></i>
+      <span class="spec-knob" style="left:calc(${posPct}% - 1px)"></span>
+    </div>
+    ${opt.showNums?`<div class="spec-pct"><span>${ax.pos} ${posCount}</span><span>${ax.neg} ${negCount}</span></div>`:''}
+  </div>`;
+}
+
+
+/* =========================================================
+   SMALL HELPERS
+   ========================================================= */
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(iso){
+  const d=new Date(iso);
+  const p=n=>String(n).padStart(2,'0');
+  return `${d.getMonth()+1}.${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function brandbar(){
+  return `<div class="brandbar">
+    <div class="brandmark"></div>
+    <div class="brandtxt">위드아크 <span>WithArk</span></div>
+    <div class="brandtag">성향 유형 진단</div>
+  </div>`;
+}
+
+/* (좌표 그래프 제거 — 4축 스펙트럼 바 사용) */
+
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const app=()=>document.getElementById('app');
+
+function render(){
+  const fn={home:vHome,guide:vGuide,info:vInfo,quiz:vQuiz,result:vResult,
+            adminLogin:vAdminLogin,adminDash:vAdminDash}[state.screen];
+  app().innerHTML=fn();
+  window.scrollTo({top:0,behavior:'instant'});
+  if(state.screen==='adminDash' && state.adminLoading){ doLoadAdmin(); }
+}
+
+/* ---- HOME ---- */
+/* ---- HOME ---- */
+function vHome(){
+  return `${brandbar()}
+  <div class="card center">
+    <div class="eyebrow">팀빌딩 · 조직개발 워크숍</div>
+    <h1 class="title">나와 우리 팀은<br><b>어떤 성향으로 일할까요?</b></h1>
+    <p class="lede">네 가지 성향 축을 바탕으로 한 32문항 진단입니다. 나의 성향 유형을 16가지로 비춰 보고, 팀 전체의 성향 지형과 협업 스타일을 한눈에 살펴봅니다. 약 5분이면 충분해요.</p>
+    <div class="home-actions">
+      <button class="action-tile" data-action="start">
+        <div class="action-ic a">진단</div>
+        <div class="action-tx"><b>나의 성향 유형 진단 시작하기</b><span>32문항 · 약 5분 · 개인 결과 + 4축 성향 그래프</span></div>
+      </button>
+    </div>
+  </div>
+  ${footer()}`;
+}
+
+/* ---- GUIDE (4 axes intro) ---- */
+function vGuide(){
+  const axes=AXES.map(ax=>`<div class="axisline">
+      <div class="axpair"><span class="apos">${ax.pos}</span><span class="amid">↔</span><span class="aneg">${ax.neg}</span></div>
+      <div class="axtx"><b>${ax.posName} ↔ ${ax.negName}</b><span>${ax.desc}</span></div>
+    </div>`).join('');
+  const temps=TEMP_ORDER.map(k=>{
+    const t=TEMPERAMENT[k];
+    return `<div class="modeline"><span class="swatch" style="background:${t.hex}"></span><div><b>${t.name}</b> <span class="tg">· ${t.desc}</span></div></div>`;
+  }).join('');
+  return `${brandbar()}
+  <div class="card center">
+    <div class="eyebrow">시작 전에</div>
+    <h2 class="sec" style="margin-top:8px">성향은 네 가지 축으로 나뉘어요</h2>
+    <p class="muted small" style="margin-top:8px">좋고 나쁨은 없어요. 모든 성향은 저마다의 강점이 있습니다. 평소 나에게 더 가까운 쪽을 솔직하게 고르면 됩니다.</p>
+    <div class="axis-list">${axes}</div>
+    <h2 class="sec" style="margin-top:26px;font-size:18px">네 축이 만드는 16유형 · 4기질</h2>
+    <p class="muted small" style="margin:6px 0 12px">유형이 많아 보이지만, 크게 네 가지 기질로 묶어 보면 팀 안에서 이해하기 쉬워요.</p>
+    <div class="modegrid">${temps}</div>
+    <div class="btnrow">
+      <button class="btn btn-ghost" data-action="backHome">처음으로</button>
+      <button class="btn btn-primary grow" data-action="toInfo">계속하기</button>
+    </div>
+  </div>
+  ${footer()}`;
+}
+
+/* ---- INFO (name/team) ---- */
+function vInfo(){
+  return `${brandbar()}
+  <div class="card center">
+    <div class="eyebrow">참여자 정보</div>
+    <h2 class="sec" style="margin-top:8px">먼저 간단히 알려 주세요</h2>
+    <p class="muted small" style="margin-top:8px">이름과 회사명(팀명)은 진행자 집계 화면에만 표시돼요. 워크숍이 끝나면 진행자가 데이터를 초기화할 수 있습니다.</p>
+    <div class="field">
+      <label for="f-name">이름 또는 닉네임 *</label>
+      <input id="f-name" type="text" placeholder="예: 이다윗" value="${esc(state.name)}" maxlength="20" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="f-team">회사명 (팀명) *</label>
+      <input id="f-team" type="text" placeholder="예: OO기업 / 기획팀" value="${esc(state.team)}" maxlength="40" autocomplete="off">
+      <div class="hint">소속이 집계 화면과 내려받기 파일에 함께 표시됩니다.</div>
+    </div>
+    <div id="info-err" class="err" style="display:none">이름과 회사명(팀명)을 모두 입력해 주세요.</div>
+    <div class="btnrow">
+      <button class="btn btn-ghost" data-action="backHome">처음으로</button>
+      <button class="btn btn-primary grow" data-action="beginQuiz">진단 시작하기</button>
+    </div>
+  </div>
+  ${footer()}`;
+}
+
+
+/* ---- QUIZ ---- */
+function vQuiz(){
+  const i=state.qIndex, q=Q[i], sel=state.answers[i];
+  const pct=Math.round(((i)/Q.length)*100);
+  const answered=state.answers.filter(Boolean).length;
+  const isLast=i===Q.length-1;
+  const opt=(ch,label)=>{
+    const o=q[ch];
+    return `<button class="opt ${sel===ch?'sel':''}" data-action="answer" data-choice="${ch}">
+      <span class="pick">${label}</span>${esc(o.t)}</button>`;
+  };
+  return `${brandbar()}
+  <div class="card">
+    <div class="progress-head">
+      <div class="qn">질문 <em>${i+1}</em> / ${Q.length}</div>
+      <div class="pct">${answered}개 응답 완료</div>
+    </div>
+    <div class="bar"><i style="width:${Math.max(pct,3)}%"></i></div>
+    <div class="qstem">평소 나에게 더 가까운 쪽은?</div>
+    <div class="qopts">
+      ${opt('a','A')}
+      ${opt('b','B')}
+    </div>
+    <div class="navrow">
+      <button class="btn btn-ghost" data-action="prev">← 이전</button>
+      <button class="btn ${isLast?'btn-accent':'btn-primary'}" data-action="next" ${sel?'':'disabled'}>
+        ${isLast?'결과 보기 →':'다음 →'}
+      </button>
+    </div>
+  </div>
+  ${footer()}`;
+}
+
+/* ---- RESULT ---- */
+/* ---- RESULT ---- */
+function vResult(){
+  const r=state.lastResult;
+  const sc=r.scores;
+  const type=typeOf(sc);
+  const td=TYPES[type];
+  const c=CONTENT[type];
+  const strengthList=axisStrength(sc);
+  const tmp=TEMPERAMENT[tempOf(type)];
+
+  const badge=`<div class="res-badge" style="background:${td.hex}">
+      <div class="en">${type}</div><div class="ko">${td.name}</div></div>`;
+
+  // 4축 스펙트럼
+  const spectrum=strengthList.map(a=>{
+    const ax=a.ax;
+    return `<div class="spec">
+      <div class="spec-top">
+        <span class="lbl ${a.side===ax.pos?'on':'dim'}">${ax.pos} · ${ax.posName}</span>
+        <span class="axnm">${ax.desc}</span>
+        <span class="lbl ${a.side===ax.neg?'on r':'dim'}">${ax.negName} · ${ax.neg}</span>
+      </div>
+      <div class="spec-bar">
+        <i class="l" style="width:${Math.round(a.pos/(a.pos+a.neg||1)*100)}%"></i>
+        <span class="spec-knob" style="left:calc(${Math.round(a.pos/(a.pos+a.neg||1)*100)}% - 8px)">${a.side}</span>
+      </div>
+      <div class="spec-pct"><span>${ax.pos} ${a.pos}</span><b>${a.tie?'균형':a.sideName+' '+a.pct+'%'}</b><span>${a.neg} ${a.neg}</span></div>
+    </div>`;
+  }).join('');
+
+  return `${brandbar()}
+  ${saveStatusHTML(state.saveState||(CONFIGURED?'saving':'local'))}
+  <div class="card">
+    <div class="res-hero">
+      ${badge}
+      <div class="res-hd">
+        <div class="who">${esc(r.name)}${r.team?' · '+esc(r.team):''} 님의 성향 유형</div>
+        <h2>${type} · ${td.name}</h2>
+        <div class="tag">${td.tagline}</div>
+      </div>
+    </div>
+    <div class="temp-chip" style="background:${tmp.hex}1a;color:${tmp.hex}">기질 : ${tmp.name} — ${tmp.desc}</div>
+    <div class="detail-grid" style="margin-top:16px">
+      <div class="dbox">
+        <h4><span class="dot" style="background:${td.hex}"></span>팀에서의 강점</h4>
+        <ul>${c.strengths.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+      <div class="dbox">
+        <h4><span class="dot" style="background:var(--green)"></span>잘 맞는 역할</h4>
+        <p>${esc(c.role)}</p>
+      </div>
+      <div class="dbox warn" style="grid-column:1/-1">
+        <h4><span class="dot" style="background:var(--orange)"></span>더 잘 협업하려면</h4>
+        <p>${esc(c.collab)}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">나의 네 가지 성향 축</h2>
+    <p class="muted small" style="margin:6px 0 18px">각 축에서 어느 쪽으로 얼마나 기울었는지 보여줘요. 가운데에 가까울수록 두 성향을 상황 따라 함께 쓴다는 뜻입니다. (축당 8문항)</p>
+    <div class="spectrum">${spectrum}</div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">이 진단은</div>
+    <h2 class="sec" style="margin-top:8px">성향 유형 4축 모델</h2>
+    <p class="muted small" style="margin:8px 0 0">사람의 성향은 아래 네 축의 조합으로 나타나며, 그 조합이 16가지 유형을 만들어요. 정답은 없고, 모든 유형은 팀 안에서 각자의 쓸모가 있습니다.</p>
+    <div class="axis-list" style="margin-top:14px">
+      ${AXES.map(ax=>`<div class="axisline"><div class="axpair"><span class="apos">${ax.pos}</span><span class="amid">↔</span><span class="aneg">${ax.neg}</span></div><div class="axtx"><b>${ax.posName} ↔ ${ax.negName}</b><span>${ax.desc}</span></div></div>`).join('')}
+    </div>
+    <p class="muted small" style="margin-top:16px;border-top:1px solid var(--line);padding-top:13px">※ 이 결과는 정식 심리검사(MBTI®)가 아니라, 자기 이해와 팀 대화를 돕기 위해 같은 이론에 기반해 자체 제작한 <b>자기성찰용 도구</b>예요. 유형은 고정된 꼬리표가 아니라 상황에 따라 달라질 수 있습니다.</p>
+  </div>
+
+  <div class="btnrow no-print">
+    <button class="btn btn-primary grow" data-action="restart">처음으로 돌아가기</button>
+  </div>
+  ${footer()}`;
+}
+
+
+/* ---- ADMIN LOGIN ---- */
+function vAdminLogin(){
+  return `${brandbar()}
+  <div class="card center">
+    <div class="eyebrow">진행자 전용</div>
+    <h2 class="sec" style="margin-top:8px">집계 대시보드 접속</h2>
+    <p class="muted small" style="margin-top:8px">참여자 결과를 모아 팀 분포와 인사이트를 확인할 수 있어요. 진행자 비밀번호를 입력해 주세요.</p>
+    <div class="pwline">
+      <input id="f-pw" type="password" placeholder="진행자 비밀번호" class="" autocomplete="off">
+      <button class="btn btn-primary" data-action="adminAuth">접속</button>
+    </div>
+    ${state.pwError?`<div class="err">${esc(state.pwError)}</div>`:''}
+    <div class="flex-detail" style="margin-top:18px">참여자에게는 <b>주소에서 <code>?admin</code> 을 뺀 링크</b>를 공유하세요. 그 화면에는 진단만 보이고 집계는 노출되지 않습니다.</div>
+    ${ADMIN_MODE?'':`<div class="btnrow">
+      <button class="btn btn-ghost" data-action="backHome">처음으로</button>
+    </div>`}
+  </div>
+  ${footer()}`;
+}
+
+/* ---- ADMIN DASHBOARD ---- */
+/* =========================================================
+   ADMIN DASHBOARD — 팀 성향 대시보드
+   ========================================================= */
+function vAdminDash(){
+  if(state.adminLoading){
+    return `${brandbar()}<div class="card"><div class="loader"><span class="spin"></span> 참여자 결과를 불러오는 중…</div></div>${footer()}`;
+  }
+  const ALL=state.adminResults||[];
+  const R=filteredAdmin();
+  const head=`${brandbar()}`;
+  const toolbar=`<div class="toolbar no-print">
+    <button class="btn btn-ghost" data-action="adminRefresh">새로고침</button>
+    <button class="btn btn-ghost" data-action="downloadImage">이미지 (전체 1장)</button>
+    <button class="btn btn-ghost" data-action="downloadPptx">PPT 다운로드 (항목별)</button>
+    <button class="btn btn-ghost" data-action="exportCsv" ${R.length?'':'disabled'}>CSV 내보내기 (선택 조건)</button>
+    <button class="btn btn-ghost" data-action="adminClear" ${ALL.length?'':'disabled'} style="color:#c0392b;border-color:#f0cfc9">전체 데이터 초기화</button>
+    <button class="btn btn-ghost" data-action="adminLogout">로그아웃</button>
+  </div>`;
+
+  if(state.adminError){
+    return `${head}<div class="card"><div class="empty"><b>결과를 불러올 수 없어요</b>${esc(state.adminError)}</div>
+      ${CONFIGURED?`<div class="insight" style="margin-top:2px"><h4>점검 체크리스트</h4><p>① 파일 상단 <code>SHEET_API</code> 값이 <code>.../exec</code> 로 끝나는 배포 URL인가요?<br>② Apps Script 배포 시 <b>액세스 권한을 "모든 사용자"</b>로 설정했나요?<br>③ 코드를 수정했다면 <b>새 버전으로 다시 배포</b>했나요?</p></div>`:''}
+    </div>${toolbar}${footer()}`;
+  }
+  if(ALL.length===0){
+    return `${head}<div class="card"><div class="empty"><b>아직 모인 결과가 없어요</b>참여자가 진단을 완료하면 이곳에 자동으로 집계됩니다.<br>같은 링크를 팀원들에게 공유해 주세요.</div></div>${toolbar}${footer()}`;
+  }
+
+  // 필터 UI
+  const fdates=uniqueDates_(ALL), fteams=uniqueTeams_(ALL);
+  const df=state.adminDateFilter||'', tf=state.adminTeamFilter||'';
+  const dateOpts=`<option value="">전체 기간</option>`+fdates.map(d=>`<option value="${d.key}"${df===d.key?' selected':''}>${d.label} · ${d.n}명</option>`).join('');
+  const teamOpts=`<option value="">전체 회사/팀</option>`+fteams.map(t=>`<option value="${esc(t.name)}"${tf===t.name?' selected':''}>${esc(t.name)} · ${t.n}명</option>`).join('');
+  const filterBar=`<div class="filterbar no-print">
+    <label>날짜 <select data-filter="date">${dateOpts}</select></label>
+    <label>회사/팀 <select data-filter="team">${teamOpts}</select></label>
+    <span class="fcount">${R.length}명 표시${(df||tf)?` · <button class="linkbtn" data-action="filterReset">필터 해제</button>`:''}</span>
+  </div>`;
+  const filterDesc=`${df?dayLabel(df):'전체 기간'}${tf?' · '+esc(tf):''}`;
+
+  if(R.length===0){
+    return `${head}${filterBar}<div class="card"><div class="empty"><b>선택한 조건에 결과가 없어요</b>다른 날짜나 회사/팀을 고르거나 필터를 해제해 보세요.</div></div>${toolbar}${footer()}`;
+  }
+
+  // 집계
+  const N=R.length;
+  const typeCnt={}; TYPE_ORDER.forEach(k=>typeCnt[k]=0);
+  const tempCnt={}; TEMP_ORDER.forEach(k=>tempCnt[k]=0);
+  const poleCnt={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  R.forEach(r=>{
+    const t=typeOf(r.scores);
+    typeCnt[t]++; tempCnt[tempOf(t)]++;
+    POLES.forEach(p=>{ if(t.includes(p)) poleCnt[p]++; });
+  });
+  const distinctTypes=TYPE_ORDER.filter(k=>typeCnt[k]>0).length;
+  const topType=TYPE_ORDER.slice().sort((a,b)=>typeCnt[b]-typeCnt[a])[0];
+  const topTemp=TEMP_ORDER.slice().sort((a,b)=>tempCnt[b]-tempCnt[a])[0];
+
+  const stats=`<div class="stat-row">
+    <div class="stat"><div class="num">${N}</div><div class="lab">참여 인원</div></div>
+    <div class="stat"><div class="num" style="color:${TEMPERAMENT[topTemp].hex}">${TEMPERAMENT[topTemp].name.replace(/ \(.*\)/,'')}</div><div class="lab">가장 많은 기질</div></div>
+    <div class="stat"><div class="num">${distinctTypes}<span style="font-size:16px;color:var(--ink-soft)">/16</span></div><div class="lab">나타난 유형 수</div></div>
+  </div>`;
+
+  // 4축 분포 스펙트럼
+  const axisDist=AXES.map(ax=>{
+    const p=poleCnt[ax.pos], n=poleCnt[ax.neg], pct=Math.round(p/(p+n||1)*100);
+    return `<div class="spec">
+      <div class="spec-top"><span class="lbl on">${ax.pos} ${ax.posName}</span><span class="axnm">${ax.desc}</span><span class="lbl on r">${ax.negName} ${ax.neg}</span></div>
+      <div class="spec-bar"><i class="l" style="width:${pct}%"></i></div>
+      <div class="spec-pct"><span>${p}명 (${pct}%)</span><b></b><span>${n}명 (${100-pct}%)</span></div>
+    </div>`;
+  }).join('');
+
+  // 기질 분포
+  const tempRows=TEMP_ORDER.slice().sort((a,b)=>tempCnt[b]-tempCnt[a]).map(k=>{
+    const t=TEMPERAMENT[k], cnt=tempCnt[k], w=Math.round(cnt/N*100);
+    return `<div class="drow"><div class="nm" style="color:${t.hex}">${t.name}</div><div class="track"><i style="width:${Math.max(w,cnt?6:0)}%;background:${t.hex}"></i></div><div class="cnt">${cnt}명 · ${w}%</div></div>`;
+  }).join('');
+
+  // 16유형 분포 (나온 것만)
+  const typeRows=TYPE_ORDER.filter(k=>typeCnt[k]>0).sort((a,b)=>typeCnt[b]-typeCnt[a]).map(k=>{
+    const td=TYPES[k], cnt=typeCnt[k], w=Math.round(cnt/N*100);
+    return `<div class="drow"><div class="nm" style="color:${td.hex};min-width:150px"><b>${k}</b> ${td.name}</div><div class="track"><i style="width:${Math.max(w,6)}%;background:${td.hex}"></i></div><div class="cnt">${cnt}명 · ${w}%</div></div>`;
+  }).join('');
+
+  const ins=teamInsights(R,typeCnt,tempCnt,poleCnt,N,topType,topTemp);
+
+  // 참여자 테이블
+  const rows=R.map(r=>{
+    const t=typeOf(r.scores), td=TYPES[t];
+    const axCells=AXES.map(ax=>{
+      const p=r.scores[ax.pos]||0,n=r.scores[ax.neg]||0;
+      const side=p>=n?ax.pos:ax.neg;
+      return `<td class="num-cell"><b>${side}</b> <span class="muted small">${Math.max(p,n)}</span></td>`;
+    }).join('');
+    return `<tr>
+      <td>${esc(r.name)}</td><td class="muted">${r.team?esc(r.team):'—'}</td>
+      <td><span class="pill" style="color:${td.hex}"><span class="dot" style="background:${td.hex}"></span>${t} ${td.name}</span></td>
+      ${axCells}<td class="muted small">${fmtDate(r.ts)}</td>
+    </tr>`;
+  }).join('');
+
+  const gm=state.groupMode||'mix', gb=state.groupBy||'count';
+  const groupsOut=(state.groups&&state.groups.length)?`<div class="groups">${state.groups.map((g,i)=>{
+    const comp={}; g.forEach(p=>{const k=tempOf(typeOf(p.scores)); comp[k]=(comp[k]||0)+1;});
+    const chips=TEMP_ORDER.filter(k=>comp[k]).map(k=>`<span class="gchip" style="background:${TEMPERAMENT[k].hex}1a;color:${TEMPERAMENT[k].hex}">${k} ${comp[k]}</span>`).join('');
+    return `<div class="grp"><div class="grp-head">${i+1}조 <span class="muted">· ${g.length}명</span></div><div class="grp-comp">${chips}</div>${g.map(p=>{const t=typeOf(p.scores);const hx=TYPES[t].hex;return `<div class="grp-row"><span class="dot" style="background:${hx}"></span><span class="gn">${esc(p.name)}</span>${p.team?`<span class="gt muted">${esc(p.team)}</span>`:''}<span class="gtype" style="color:${hx}">${t} ${TYPES[t].name}</span></div>`;}).join('')}${groupStats_(g)}</div>`;
+  }).join('')}</div>`:`<p class="muted small" style="margin-top:6px">방식·기준을 고르고 <b>조 편성</b>을 누르면 자동으로 나눠져요.</p>`;
+
+  const groupCard=`<div class="card">
+    <div class="eyebrow">자동 조편성</div>
+    <h2 class="sec" style="margin-top:8px">조 나누기</h2>
+    <p class="muted small" style="margin:6px 0 0">지금 화면에 보이는 <b>${N}명</b> 기준이에요 (위 날짜·회사 필터 적용). 다양성 조는 각 조에 네 기질(SJ·SP·NF·NT)이 골고루 섞이도록 배정합니다.</p>
+    <div class="grp-controls no-print">
+      <span class="glabel">방식</span>
+      <span class="seg"><button class="${gm==='mix'?'on':''}" data-action="grpModeMix">다양성 섞기</button><button class="${gm==='match'?'on':''}" data-action="grpModeMatch">동질 모으기</button></span>
+      <span class="glabel">기준</span>
+      <span class="seg"><button class="${gb==='count'?'on':''}" data-action="grpByCount">조 개수</button><button class="${gb==='size'?'on':''}" data-action="grpBySize">조당 인원</button></span>
+      <input id="grp-num" class="grp-num" type="number" min="1" value="${gb==='size'?(state.groupSize||5):(state.groupCount||4)}">
+      <span class="muted small">${gb==='size'?'명씩':'개 조'}</span>
+      <button class="btn btn-primary" data-action="makeGroups" style="padding:8px 16px">조 편성</button>
+      ${(state.groups&&state.groups.length)?`<button class="btn btn-ghost" data-action="makeGroups" style="padding:8px 14px">다시 섞기</button>`:''}
+    </div>
+    ${groupsOut}
+  </div>`;
+
+  const pubToggle=`<div class="pubtoggle no-print">
+    <button class="btn ${state.publicMode?'btn-primary':'btn-ghost'}" data-action="togglePublic">${state.publicMode?'공개용(익명) 화면 해제':'공개용(익명) 화면으로 보기'}</button>
+    <span class="muted small">${state.publicMode?'지금은 익명 화면 — 이름·개인표·조편성이 숨겨져 프로젝터에 띄우기 안전해요.':'켜면 이름·개인표·조편성을 숨기고 팀 전체 지형만 보여줘요.'}</span>
+  </div>`;
+
+  return `${head}${filterBar}${pubToggle}
+  <div class="card">
+    <div class="eyebrow">진행자 집계</div>
+    <h2 class="sec" style="margin-top:8px">팀 성향 대시보드</h2>
+    <p class="muted small" style="margin:6px 0 16px"><b>${filterDesc}</b> · 총 ${N}명의 결과를 종합했어요.</p>
+    ${stats}
+  </div>
+  ${state.publicMode?'':groupCard}
+
+  <div class="card">
+    <h2 class="sec">팀 4축 성향 분포</h2>
+    <p class="muted small" style="margin:6px 0 16px">각 축에서 어느 쪽 인원이 많은지 보여줘요. 한쪽으로 크게 쏠려 있다면 팀 전체가 비슷한 방식으로 일한다는 신호일 수 있어요.</p>
+    <div class="spectrum">${axisDist}</div>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">기질 분포 (SJ·SP·NF·NT)</h2>
+    <p class="muted small" style="margin:6px 0 14px">16유형을 네 기질로 묶어 본 인원수예요. 팀 성향을 크게 이해하기 좋습니다.</p>
+    <div class="distrib">${tempRows}</div>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">16유형 분포</h2>
+    <p class="muted small" style="margin:6px 0 14px">참여자별 대표 유형 인원수예요 (나타난 유형만 표시).</p>
+    <div class="distrib">${typeRows}</div>
+  </div>
+
+  <div class="card">
+    <h2 class="sec">팀 인사이트</h2>
+    <div class="insight"><h4>지금 우리 팀은</h4>${ins.map(p=>`<p>${p}</p>`).join('')}</div>
+    <h2 class="sec" style="margin-top:22px;font-size:17px">워크숍 토론 질문</h2>
+    <div class="guide-q">
+      <div class="gq"><b>1</b>내 유형의 강점이 잘 통했던 순간과, 오히려 부딪혔던 순간은 언제였나요?</div>
+      <div class="gq"><b>2</b>우리 팀에 가장 적은 성향(기질)은 무엇일까요? 그게 없어서 아쉬웠던 일이 있나요?</div>
+      <div class="gq"><b>3</b>나와 정반대 유형인 동료의 강점을 한 가지씩 찾아 말해 볼까요?</div>
+      <div class="gq"><b>4</b>서로 다른 성향이 협업할 때, 우리는 어떤 약속을 정하면 좋을까요?</div>
+    </div>
+  </div>
+
+  ${state.publicMode?'':`<div class="card">
+    <h2 class="sec">참여자별 상세</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>이름</th><th>회사명/팀</th><th>유형</th><th style="text-align:center">E/I</th><th style="text-align:center">S/N</th><th style="text-align:center">T/F</th><th style="text-align:center">J/P</th><th>응답 시각</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </div>`}
+
+  ${toolbar}${footer()}`;
+}
+
+function teamInsights(R,typeCnt,tempCnt,poleCnt,N,topType,topTemp){
+  const out=[];
+  const tempHead={
+    SJ:'팀 전반에 <b>관리자형(SJ)</b> 성향이 두드러져요. 책임감과 안정적인 실행이 강점입니다. 다만 새로운 시도나 변화 앞에서 주저하지 않도록, 실험을 장려하는 분위기를 함께 만들어 보세요.',
+    SP:'팀 전반에 <b>탐험가형(SP)</b> 성향이 강해요. 현장 대응력과 유연함이 큰 무기입니다. 대신 긴 호흡의 계획과 마무리는 의식적으로 챙기는 장치를 두면 좋아요.',
+    NF:'팀 전반에 <b>이상가형(NF)</b> 성향이 높게 나타나요. 공감과 의미 중심의 문화가 강점입니다. 다만 감정에 치우쳐 냉정한 판단이 필요한 순간을 놓치지 않도록 균형을 잡아 보세요.',
+    NT:'팀 전반에 <b>전략가형(NT)</b> 성향이 두드러져요. 분석력과 큰 그림이 강점입니다. 대신 논리에만 기울어 사람의 감정·동기를 놓치지 않도록 관계에도 시간을 써 보세요.',
+  };
+  out.push(tempHead[topTemp]);
+
+  const distinctTemp=TEMP_ORDER.filter(k=>tempCnt[k]>0).length;
+  if(distinctTemp<=2){
+    out.push('기질이 <b>한두 가지에 쏠려</b> 있어요. 비슷한 사람끼리는 편하지만, 같은 맹점을 공유하기 쉽습니다. 부족한 성향의 역할을 의식적으로 정해 두면 팀이 더 단단해져요.');
+  }else if(distinctTemp>=4){
+    out.push('네 기질이 <b>고루 분포</b>해 있어요. 서로 다른 강점이 모여 있다는 뜻이라, 차이를 이해하기만 하면 협업의 폭이 넓고 시너지가 큽니다.');
+  }
+  // 축 쏠림 플래그
+  AXES.forEach(ax=>{
+    const p=poleCnt[ax.pos],n=poleCnt[ax.neg],tot=p+n||1;
+    const r=Math.max(p,n)/tot;
+    if(r>=0.8){
+      const side=p>=n?ax.posName:ax.negName;
+      out.push(`<b>${ax.posName}↔${ax.negName}</b> 축이 <b>${side}</b> 쪽으로 크게 쏠려 있어요(약 ${Math.round(r*100)}%). 반대 성향의 관점이 회의에서 잘 나오는지 살펴보면 좋아요.`);
+    }
+  });
+  return out;
+}
+
+function footer(){
+  return `<div class="footnote no-print">
+    성향 4축(에너지·인식·판단·생활양식, 16유형)을 바탕으로 위드아크가 자체 제작한 진단 도구입니다. 정식 MBTI® 검사가 아닙니다.<br>
+    워크숍 진행·문의 : 위드아크 WithArk · 010-4537-2382
+  </div>`;
+}
+
+
+/* =========================================================
+   ACTIONS
+   ========================================================= */
+function go(screen){ state.screen=screen; render(); }
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-action]');
+  if(!t) return;
+  const a=t.getAttribute('action')||t.dataset.action;
+  const action=t.dataset.action;
+  switch(action){
+    case 'start': go('info'); break;
+    case 'toGuide': go('guide'); break;
+    case 'toInfo': go('info'); break;
+    case 'backHome': resetQuiz(); state.adminAuthed=false; go('home'); break;
+
+    case 'beginQuiz': {
+      const nm=document.getElementById('f-name').value.trim();
+      const tm=document.getElementById('f-team').value.trim();
+      if(!nm || !tm){ const el=document.getElementById('info-err'); if(el) el.style.display='block'; return; }
+      state.name=nm; state.team=tm;
+      state.qIndex=0; state.answers=new Array(Q.length).fill(null);
+      go('quiz'); break;
+    }
+    case 'answer': {
+      state.answers[state.qIndex]=t.dataset.choice;
+      render(); break;
+    }
+    case 'prev': {
+      if(state.qIndex===0){ go('info'); }
+      else { state.qIndex--; render(); }
+      break;
+    }
+    case 'next': {
+      if(!state.answers[state.qIndex]) return;
+      if(state.qIndex<Q.length-1){ state.qIndex++; render(); }
+      else { finishQuiz(); }
+      break;
+    }
+    case 'restart': resetQuiz(); go('home'); break;
+
+    case 'openAdmin':
+      if(state.adminAuthed){ openAdminDash(); }
+      else { state.pwError=''; go('adminLogin'); }
+      break;
+    case 'adminAuth': {
+      const pw=document.getElementById('f-pw').value;
+      if(pw===ADMIN_PASS){ state.adminAuthed=true; state.pwError=''; openAdminDash(); }
+      else { state.pwError='비밀번호가 일치하지 않아요.'; render(); }
+      break;
+    }
+    case 'adminLogout': state.adminAuthed=false; state.pwError=''; state.adminResults=[]; go('adminLogin'); break;
+    case 'adminRefresh': openAdminDash(); break;
+    case 'adminClear': onAdminClear(); break;
+    case 'exportCsv': exportCsv(); break;
+    case 'printPage': window.print(); break;
+    case 'retrySave': saveResult(); break;
+    case 'filterReset': state.adminDateFilter=''; state.adminTeamFilter=''; state.groups=null; render(); break;
+    case 'grpModeMix': captureGrpNum(); state.groupMode='mix'; if(state.groups&&state.groups.length)computeGroups(); render(); break;
+    case 'grpModeMatch': captureGrpNum(); state.groupMode='match'; if(state.groups&&state.groups.length)computeGroups(); render(); break;
+    case 'grpByCount': captureGrpNum(); state.groupBy='count'; if(state.groups&&state.groups.length)computeGroups(); render(); break;
+    case 'grpBySize': captureGrpNum(); state.groupBy='size'; if(state.groups&&state.groups.length)computeGroups(); render(); break;
+    case 'makeGroups': captureGrpNum(); computeGroups(); render(); break;
+    case 'downloadImage': downloadImage(); break;
+    case 'downloadPptx': downloadPptx(); break;
+    case 'togglePublic': state.publicMode=!state.publicMode; render(); break;
+  }
+});
+
+// allow Enter to submit name / password
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return;
+  if(state.screen==='info'){ const b=document.querySelector('[data-action="beginQuiz"]'); if(b) b.click(); }
+  if(state.screen==='adminLogin'){ const b=document.querySelector('[data-action="adminAuth"]'); if(b) b.click(); }
+});
+
+// 진행자 대시보드 날짜·회사 필터 변경
+document.addEventListener('change',e=>{
+  const sel=e.target.closest('[data-filter]');
+  if(!sel) return;
+  const f=sel.getAttribute('data-filter');
+  if(f==='date') state.adminDateFilter=sel.value;
+  if(f==='team') state.adminTeamFilter=sel.value;
+  state.groups=null;
+  render();
+});
+
+function resetQuiz(){
+  state.name=''; state.team=''; state.qIndex=0;
+  state.answers=new Array(Q.length).fill(null); state.lastResult=null;
+}
+
+function finishQuiz(){
+  const scores=computeScores(state.answers);
+  const result={
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+    name:state.name, team:state.team,
+    scores, dominant:dominantModes(scores),
+    ts:new Date().toISOString()
+  };
+  state.lastResult=result;
+  state.saveState = CONFIGURED ? 'saving' : 'local';
+  go('result');               // 결과는 즉시 표시
+  if(CONFIGURED) saveResult(); // 저장은 백그라운드 + 성공 확인
+}
+
+// 저장 + 서버 확인 + 1회 자동 재시도
+async function saveResult(){
+  setSaveState('saving');
+  try{
+    await Store.save(state.lastResult);
+    setSaveState('ok');
+  }catch(e){
+    try{
+      await new Promise(r=>setTimeout(r,1500));
+      await Store.save(state.lastResult);
+      setSaveState('ok');
+    }catch(e2){ console.error('save',e2); setSaveState('fail'); }
+  }
+}
+function setSaveState(s){
+  state.saveState=s;
+  const el=document.getElementById('save-status');
+  if(el) el.outerHTML=saveStatusHTML(s);
+}
+function saveStatusHTML(s){
+  if(s==='ok')    return `<div id="save-status" class="savebar ok no-print">✓ 결과가 저장됐어요 · 진행자 집계에 반영됩니다.</div>`;
+  if(s==='fail')  return `<div id="save-status" class="savebar fail no-print">결과 저장이 지연되고 있어요. 인터넷 연결을 확인한 뒤 <button class="linkbtn" data-action="retrySave">다시 저장</button>하거나 진행자에게 알려 주세요.</div>`;
+  if(s==='local') return `<div id="save-status" class="savebar local no-print">이 기기에만 임시 저장됨 · 집계 미연결 상태</div>`;
+  return `<div id="save-status" class="savebar saving no-print">결과 저장 중…</div>`;
+}
+
+function openAdminDash(){
+  state.screen='adminDash';
+  state.adminLoading=true;
+  render(); // shows loader, triggers doLoadAdmin
+}
+async function doLoadAdmin(){
+  state.adminError='';
+  try{ state.adminResults=await Store.loadAll(); }
+  catch(e){
+    state.adminResults=[];
+    state.adminError = CONFIGURED
+      ? '시트에서 결과를 불러오지 못했어요.'
+      : '아직 구글 시트가 연결되지 않았어요. 파일 상단 SHEET_API 에 Apps Script URL을 넣어 주세요.';
+  }
+  // 처음 열 때 기본 날짜 필터 = 가장 최근 세션(날짜)
+  if(state.adminDateFilter===undefined){
+    const ds=uniqueDates_(state.adminResults||[]);
+    state.adminDateFilter = ds.length ? ds[0].key : '';
+  }
+  state.groups=null;
+  state.publicMode=false;
+  state.adminLoading=false;
+  render();
+}
+
+async function onAdminClear(){
+  if(!confirm('모든 참여자 결과를 삭제할까요?\n삭제 전에 [CSV 내려받기]로 백업해 두는 것을 권장합니다.\n이 작업은 되돌릴 수 없습니다.')) return;
+  await Store.clearAll();
+  // no-cors라 직접 확인이 안 되므로 재조회로 반영 확인
+  try{ await new Promise(r=>setTimeout(r,1200)); state.adminResults=await Store.loadAll(); }
+  catch(_){ state.adminResults=[]; }
+  render();
+}
+
+function exportCsv(){
+  const head=['이름','회사명/팀','유형','유형별칭','기질','E-I','S-N','T-F','J-P','E','I','S','N','T','F','J','P','응답시각'];
+  const lines=[head.join(',')];
+  filteredAdmin().forEach(r=>{
+    const t=typeOf(r.scores), s=r.scores;
+    const pick=(a,b)=> (s[a]||0)>=(s[b]||0)?a:b;
+    const row=[
+      r.name, r.team||'', t, TYPES[t].name, tempOf(t),
+      pick('E','I'),pick('S','N'),pick('T','F'),pick('J','P'),
+      s.E||0,s.I||0,s.S||0,s.N||0,s.T||0,s.F||0,s.J||0,s.P||0,
+      new Date(r.ts).toLocaleString('ko-KR')
+    ].map(v=>{const x=String(v);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;});
+    lines.push(row.join(','));
+  });
+  const csv='\uFEFF'+lines.join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const p=n=>String(n).padStart(2,'0'); const dt=new Date();
+  const tag=state.adminDateFilter ? state.adminDateFilter.replace(/-/g,'') : `${dt.getFullYear()}${p(dt.getMonth()+1)}${p(dt.getDate())}_전체`;
+  a.href=url; a.download=`성향유형진단_집계_${tag}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+
+/* boot */
+if(ADMIN_MODE){
+  state.screen = state.adminAuthed ? 'adminDash' : 'adminLogin';
+  if(state.screen==='adminDash') state.adminLoading=true;
+}
+render();
+</script>
+</body>
+</html>
